@@ -253,15 +253,13 @@ figcaption { color: var(--muted); font-size: .875rem; line-height: 1.8; }
 .book-text[open] > summary, .power-method[open] > summary { margin-block-end: .65rem; }
 .book-context { font-size: .9em; color: var(--muted); }
 .book-factors { margin-block-end: 1rem; }
-.power-inputs { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .55rem 1rem; margin-block: .8rem; }
-.power-inputs label { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .1rem .5rem; }
-.power-inputs label:has(input) { grid-template-columns: 1fr 3em; }
-.power-inputs input { grid-column: 1; grid-row: 2; width: 100%; margin: 0; accent-color: var(--teal); }
-.power-inputs output { grid-column: 2; grid-row: 2; direction: ltr; text-align: center; }
-.power-inputs select { font: inherit; max-inline-size: 100%; }
-#power-result { font-weight: bold; color: var(--teal-dark); }
-.power-comparison { display: grid; grid-template-columns: 7rem 1fr; gap: .2rem .55rem; align-items: center; margin-block: .6rem; font-size: .85em; }
-.power-comparison meter { inline-size: 100%; block-size: 1em; }
+.power-inputs { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .55rem 1rem; margin-block: .8rem; }
+.power-inputs label { display: block; font-weight: 700; }
+.power-inputs input, .power-inputs select { display: block; inline-size: 100%; min-block-size: 2.75rem; margin-block-start: .2rem; padding: .2rem .55rem; border: 1px solid #aebfb7; border-radius: .45rem; background: #fff; color: inherit; font: inherit; font-weight: 400; }
+.chapter .power-help { font-size: .9em; }
+.chapter #power-result { padding: .55rem .75rem; border-radius: .5rem; background: #e4efe8; font-weight: 700; color: var(--teal-dark); }
+.power-sensitivity { inline-size: 100%; border-collapse: collapse; }
+.power-sensitivity :is(th, td) { padding: .2rem .55rem; text-align: start; border-block-end: 1px solid #d3e2d9; }
 .power-method { margin-block-start: .7rem; }
 #theory, #sample-calculator { scroll-margin-block-start: 6rem; }
 
@@ -394,29 +392,42 @@ figcaption { color: var(--muted); font-size: .875rem; line-height: 1.8; }
     <p><strong>پهنای فاصله اطمینان.</strong> در فاصله اطمینان معمول برای میانگین، میانگین نمونه مرکز فاصله را تعیین می‌کند. با ثابت ماندن پراکندگی و سطح اطمینان، نمونه بزرگ‌تر معمولاً خطای استاندارد را کم و فاصله را باریک‌تر می‌کند. با ثابت ماندن حجم نمونه، پراکندگی بیشتر یا درخواست اطمینان بالاتر فاصله را پهن‌تر می‌کند.</p>
   </div>
   <div id="sample-calculator" class="lesson-visual">
-<h3>حجم نمونه برای آزمون همبستگی پیرسون</h3>
-<p>در این مثال آموزشی، هر نفر با دو ابزار اندازه‌گیری می‌شود. اندازه اثر، توان، سطح معناداری و پایایی ابزارها را تغییر دهید تا حجم نمونه تقریبی برای آزمون دوطرفه همبستگی پیرسون را ببینید.</p>
-<div id="power-controls" hidden>
-  <div class="power-inputs">
-    <label>قدر مطلق همبستگی حقیقی <input id="power-effect" type="range" min="0.10" max="0.75" step="0.01" value="0.30"><output for="power-effect"></output></label>
-    <label>پایایی ابزار اول <input id="power-rel-a" type="range" min="0.30" max="1" step="0.01" value="0.80"><output for="power-rel-a"></output></label>
-    <label>پایایی ابزار دوم <input id="power-rel-b" type="range" min="0.30" max="1" step="0.01" value="0.80"><output for="power-rel-b"></output></label>
-    <label>توان هدف <select id="power-target"><option value="0.8">۸۰٪</option><option value="0.9">۹۰٪</option><option value="0.95">۹۵٪</option></select></label>
-    <label>سطح معناداری <select id="power-alpha"><option value="0.05">۰٫۰۵</option><option value="0.01">۰٫۰۱</option><option value="0.1">۰٫۱۰</option></select></label>
+    <h3>حجم نمونه برای آزمون همبستگی پیرسون</h3>
+    <p>با تحلیل توان پیش از گردآوری داده‌ها، تعداد افراد لازم برای آزمون همبستگی پیرسون در برابر صفر را محاسبه کنید.</p>
+    <div id="power-controls" hidden>
+      <div class="power-inputs">
+        <label for="power-effect">همبستگی مورد انتظار <bdi>(r)</bdi>
+          <input id="power-effect" type="text" inputmode="decimal" dir="ltr" placeholder="۰٫۳۰" maxlength="12" aria-describedby="power-effect-help">
+        </label>
+        <label for="power-alpha">سطح معناداری <bdi>(α)</bdi>
+          <select id="power-alpha"><option value="0.05">۰٫۰۵</option><option value="0.01">۰٫۰۱</option><option value="0.10">۰٫۱۰</option></select>
+        </label>
+        <label for="power-target">توان هدف <bdi>(1 − β)</bdi>
+          <select id="power-target"><option value="0.80">۸۰٪</option><option value="0.90">۹۰٪</option><option value="0.95">۹۵٪</option></select>
+        </label>
+        <label for="power-tails">جهت آزمون
+          <select id="power-tails"><option value="2">دوطرفه</option><option value="1">یک‌طرفه</option></select>
+        </label>
+      </div>
+      <p class="power-help" id="power-effect-help">برای برنامه‌ریزی، از برآورد پژوهش‌های مشابه یا کوچک‌ترین همبستگی مهم برای سؤال پژوهش استفاده کنید. در آزمون یک‌طرفه، علامت همبستگی جهت فرضیه را مشخص می‌کند و باید پیش از گردآوری داده‌ها تعیین شود.</p>
+      <p id="power-result" role="status"></p>
+      <details class="power-method">
+        <summary>تحلیل حساسیت</summary>
+        <p>با تنظیم‌های فعلی، برای اندازه‌های مختلف همبستگی چند نفر لازم است؟</p>
+        <table class="power-sensitivity">
+          <thead><tr><th scope="col">قدر مطلق همبستگی</th><th scope="col">حجم نمونه (نفر)</th></tr></thead>
+          <tbody id="power-sensitivity"></tbody>
+        </table>
+      </details>
+    </div>
+    <noscript><p>برای استفاده از محاسبه‌گر، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
+    <details class="power-method">
+      <summary>فرض‌ها و روش محاسبه</summary>
+      <p>محاسبه بر اساس توزیع نمونه‌ای ضریب همبستگی پیرسون در مدل نرمال دومتغیره و با فرض استقلال افراد انجام می‌شود. حجم نمونه، تعداد افراد دارای نمره در هر دو متغیر است. برای نمونه‌گیری خوشه‌ای یا جبران ریزش، برنامه‌ریزی جداگانه لازم است.</p>
+      <p><a href="https://www.psychologie.hhu.de/fileadmin/redaktion/Fakultaeten/Mathematisch-Naturwissenschaftliche_Fakultaet/Psychologie/AAP/gpower/GPowerManual.pdf#page=9">راهنمای آزمون همبستگی در G*Power</a></p>
+    </details>
   </div>
-  <p id="power-result" role="status"></p>
-  <div class="power-comparison" aria-hidden="true">
-    <span>با پایایی کامل</span><meter id="power-full" min="0" max="1" value="0"></meter>
-    <span>با پایایی انتخاب‌شده</span><meter id="power-adjusted" min="0" max="1" value="0"></meter>
-  </div>
-  <p id="power-baseline"></p>
-</div>
-<noscript><p>برای استفاده از برآوردگر، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
-<details class="power-method"><summary>فرض‌ها و روش برآورد</summary>
-<p>این برآورد آموزشی از تقریب تبدیل فیشر و مدل خطای کلاسیک با خطاهای نامرتبط استفاده می‌کند. همبستگی مورد انتظار مشاهده‌شده برابر است با همبستگی حقیقی ضربدر ریشه دوم حاصل‌ضرب پایایی دو ابزار. برآورد برای تحلیل‌های دیگر، داده‌های خوشه‌ای یا آزمون‌های یک‌طرفه به محاسبه جداگانه نیاز دارد.</p>
-<p>روایی به تفسیر و کاربرد نمره‌ها مربوط است و در این مدل با یک عدد وارد نمی‌شود. افزایش حجم نمونه مشکل ابزار نامعتبر را حل نمی‌کند.</p>
-<p><a href="https://www.stata.com/manuals13/psspoweronecorrelation.pdf">تقریب فیشر برای توان آزمون همبستگی</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6536112/">پایایی و تضعیف همبستگی</a></p></details>
-</div></section><section id="steps"><h2>مراحل نمونه‌گیری</h2><ol class="book-list numbered step-cards" role="list"><li>۱- تعریف جامعه</li><li>۲- تهیه لیست یا چارچوب جامعه</li><li>۳- محاسبه حجم نمونه</li><li>۴- انتخاب روش نمونه‌گیری</li></ol><p>در انتخاب روش نمونه‌گیری، توجه به دو ویژگی جامعه ضروری است:</p><p><strong>۱- محدود یا نامحدود بودن جامعه:</strong> اگر جامعه کوچک بوده و تهیه لیست اعضا یا چارچوب آن مقدور باشد (مانند یک مدرسه، دانشگاه و ...)، جامعه را محدود در نظر گرفته و در غیر این صورت، جوامع بزرگ و گسترده را (مانند شهر تهران، کشور و ...) نامحدود در نظر می‌گیریم.</p><p><strong>۲- همگن یا ناهمگن بودن جامعه:</strong> چنانچه به حداقل دو طبقه مختلف از جامعه اشاره شده باشد (مانند مقاطع مختلف تحصیلی)، آن جامعه را ناهمگن در نظر گرفته و در غیر این صورت، جامعه فاقد طبقه‌بندی یا دارای فقط یک طبقه را، همگن یا متجانس در نظر می‌گیریم.</p></section><section id="probability"><h2>الف) روش‌های نمونه‌گیری تصادفی<sup id="random-footnote-ref"><a href="#random-footnote" aria-label="پاورقی یک">۱</a></sup> (احتمالی)</h2><div id="chance-teaching" class="teaching">
+</section><section id="steps"><h2>مراحل نمونه‌گیری</h2><ol class="book-list numbered step-cards" role="list"><li>۱- تعریف جامعه</li><li>۲- تهیه لیست یا چارچوب جامعه</li><li>۳- محاسبه حجم نمونه</li><li>۴- انتخاب روش نمونه‌گیری</li></ol><p>در انتخاب روش نمونه‌گیری، توجه به دو ویژگی جامعه ضروری است:</p><p><strong>۱- محدود یا نامحدود بودن جامعه:</strong> اگر جامعه کوچک بوده و تهیه لیست اعضا یا چارچوب آن مقدور باشد (مانند یک مدرسه، دانشگاه و ...)، جامعه را محدود در نظر گرفته و در غیر این صورت، جوامع بزرگ و گسترده را (مانند شهر تهران، کشور و ...) نامحدود در نظر می‌گیریم.</p><p><strong>۲- همگن یا ناهمگن بودن جامعه:</strong> چنانچه به حداقل دو طبقه مختلف از جامعه اشاره شده باشد (مانند مقاطع مختلف تحصیلی)، آن جامعه را ناهمگن در نظر گرفته و در غیر این صورت، جامعه فاقد طبقه‌بندی یا دارای فقط یک طبقه را، همگن یا متجانس در نظر می‌گیریم.</p></section><section id="probability"><h2>الف) روش‌های نمونه‌گیری تصادفی<sup id="random-footnote-ref"><a href="#random-footnote" aria-label="پاورقی یک">۱</a></sup> (احتمالی)</h2><div id="chance-teaching" class="teaching">
     <p><strong>احتمال انتخاب.</strong> در طرح احتمالی، انتخاب تصادفی است و احتمال ورود هر واحد به نمونه معلوم و بزرگ‌تر از صفر است. در قرعه‌کشی ساده از یک فهرست، شانس ورود افراد برابر است. اگر برای مطالعه یک گروه کوچک از آن گروه سهم بیشتری بگیریم، شانس افراد می‌تواند متفاوت باشد و طرح همچنان احتمالی بماند. در طرح غیراحتمالی، مانند انتخاب افراد در دسترس، احتمال ورود هر واحد از روش انتخاب معلوم نیست.</p>
   </div>
   <p><strong id="simple">۱- روش نمونه‌گیری تصادفی ساده:</strong> زمانی که جامعه محدود و همگن باشد (مانند نمونه‌گیری از دانش‌آموزان یک دبیرستان)، مناسب‌ترین روش نمونه‌گیری، روش تصادفی ساده خواهد بود. در این روش انتخاب اعضاء مستقل از هم صورت می‌گیرد؛ به طوری که محقق لیست اعضای جامعه را تهیه و شماره‌گذاری کرده، سپس به تعداد مورد نیاز (حجم نمونه)، به صورت تصادفی از بین آنها انتخاب می‌کند.</p><p>این روش را می‌توان به دو صورت انجام داد:</p><p>روش با جایگذاری: در این حالت در تمامی مراحل لیست ثابت و بدون تغییر یا حذف بوده و در نتیجه شانس انتخاب نیز ثابت و یکسان خواهد بود.</p><p>روش بدون جایگذاری: در این روش با انتخاب هر عضو، کد، شماره یا مشخصات وی از لیست حذف می‌شود. بدین ترتیب نسبت به روش قبلی، خطا یا واریانس نمونه‌گیری کمتری خواهیم داشت.</p><p class="formula-note">در این مرحله، حفظ کردن فرمول‌ها لازم نیست.</p><div class="formulas"><p>خطای استاندارد نمونه‌گیری در روش با جای‌گذاری: <math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><msub><mi>S</mi><mover accent="true"><mi>x</mi><mo>¯</mo></mover></msub><mo>=</mo><mfrac><mi>S</mi><msqrt><mi>n</mi></msqrt></mfrac></math></p><p>خطای استاندارد نمونه‌گیری در روش بدون جای‌گذاری: <math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><msub><mi>S</mi><mover accent="true"><mi>x</mi><mo>¯</mo></mover></msub><mo>=</mo><msqrt><mfrac><mrow><mi>N</mi><mo>−</mo><mi>n</mi></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac></msqrt><mfrac><mi>S</mi><msqrt><mi>n</mi></msqrt></mfrac></math></p><p>که عبارت <math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><msqrt><mfrac><mrow><mi>N</mi><mo>−</mo><mi>n</mi></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac></msqrt></math> به ضریب تصحیح خطای نمونه‌گیری معروف است.</p></div><p><strong id="systematic">۲- روش نمونه‌گیری تصادفی منظم (سیستماتیک):</strong> در این روش نیز مانند تصادفی ساده، جامعه مورد نظر می‌بایست محدود و همگن باشد؛ با این تفاوت که انتخاب اعضا مستقل از هم نبوده، بلکه بستگی به انتخاب نفر اول دارد. به طوری که محقق حجم جامعه (N) را بر حجم نمونه (n) تقسیم کرده و از عدد ۱ تا عدد حاصل (قدر نسبت)، یک شماره بصورت تصادفی انتخاب کرده و بقیه نفرات نیز از حاصل جمع عدد انتخاب‌شده و قدر نسبت محاسبه‌شده، انتخاب می‌شوند.</p><p>این روش زمانی یک روش تصادفی به شمار می‌رود که لیست اعضای جامعه هیچ نظم و ترتیب خاصی نداشته و کاملاً تصادفی باشد.</p><div id="order-teaching" class="teaching">
@@ -477,10 +488,9 @@ figcaption { color: var(--muted); font-size: .875rem; line-height: 1.8; }
   <form id="practice-entry" class="question-card" hidden>
     <label for="student-name">نام و نام خانوادگی</label>
     <div class="practice-entry-controls">
-      <input id="student-name" type="text" autocomplete="name" maxlength="160" dir="auto" required aria-describedby="practice-privacy">
+      <input id="student-name" type="text" autocomplete="name" maxlength="160" dir="auto" required>
       <button type="submit" class="button primary">شروع پرسش‌ها</button>
     </div>
-    <p id="practice-privacy" class="practice-intro">نام شما به مدرس ارسال نمی‌شود.</p>
   </form>
   <div id="exam-practice" hidden>
     <div class="practice-overview">
@@ -918,38 +928,208 @@ function showPrecision() {
 precisionSlider.addEventListener('input', showPrecision);
 showPrecision();
 
-const powerControls = document.getElementById('power-controls');
-const powerInputs = [...powerControls.querySelectorAll('input, select')];
-const criticalAlpha = {'0.01': 2.575829, '0.05': 1.959964, '0.1': 1.644854};
-const criticalPower = {'0.8': .841621, '0.9': 1.281552, '0.95': 1.644854};
+const gaussLegendreNodes = [
+  [-0.9993050417357722, 0.00178328072169414],
+  [-0.9963401167719552, 0.0041470332605645],
+  [-0.9910133714767443, 0.0065044579689785],
+  [-0.983336253884626, 0.0088467598263634],
+  [-0.973326827789911, 0.01116813946013103],
+  [-0.9610087996520538, 0.01346304789671786],
+  [-0.9464113748584028, 0.01572603047602503],
+  [-0.9295691721319396, 0.01795171577569728],
+  [-0.9105221370785028, 0.02013482315353009],
+  [-0.8893154459951141, 0.02227017380838297],
+  [-0.8659993981540928, 0.0243527025687112],
+  [-0.8406292962525803, 0.02637746971505491],
+  [-0.8132653151227975, 0.02833967261425954],
+  [-0.7839723589433414, 0.03023465707240255],
+  [-0.7528199072605319, 0.03205792835485149],
+  [-0.7198818501716109, 0.03380516183714179],
+  [-0.6852363130542333, 0.0354722132568823],
+  [-0.6489654712546573, 0.03705512854024009],
+  [-0.6111553551723933, 0.03855015317861564],
+  [-0.571895646202634, 0.03995374113272054],
+  [-0.5312794640198946, 0.04126256324262358],
+  [-0.48940314570705296, 0.04247351512365361],
+  [-0.4463660172534641, 0.04358372452932355],
+  [-0.4022701579639916, 0.04459055816375657],
+  [-0.3572201583376681, 0.04549162792741818],
+  [-0.31132287199021097, 0.04628479658131447],
+  [-0.2646871622087674, 0.04696818281621008],
+  [-0.21742364374000708, 0.04754016571483042],
+  [-0.16964442042399283, 0.04799938859645842],
+  [-0.12146281929612054, 0.048344762234803],
+  [-0.07299312178779904, 0.04857546744150351],
+  [-0.02435029266342443, 0.04869095700913981],
+  [0.02435029266342443, 0.04869095700913981],
+  [0.07299312178779904, 0.04857546744150351],
+  [0.12146281929612054, 0.048344762234803],
+  [0.16964442042399283, 0.04799938859645842],
+  [0.21742364374000708, 0.04754016571483042],
+  [0.2646871622087674, 0.04696818281621008],
+  [0.31132287199021097, 0.04628479658131447],
+  [0.3572201583376681, 0.04549162792741818],
+  [0.4022701579639916, 0.04459055816375657],
+  [0.4463660172534641, 0.04358372452932355],
+  [0.48940314570705296, 0.04247351512365361],
+  [0.5312794640198946, 0.04126256324262358],
+  [0.571895646202634, 0.03995374113272054],
+  [0.6111553551723933, 0.03855015317861564],
+  [0.6489654712546573, 0.03705512854024009],
+  [0.6852363130542333, 0.0354722132568823],
+  [0.7198818501716109, 0.03380516183714179],
+  [0.7528199072605319, 0.03205792835485149],
+  [0.7839723589433414, 0.03023465707240255],
+  [0.8132653151227975, 0.02833967261425954],
+  [0.8406292962525803, 0.02637746971505491],
+  [0.8659993981540928, 0.0243527025687112],
+  [0.8893154459951141, 0.02227017380838297],
+  [0.9105221370785028, 0.02013482315353009],
+  [0.9295691721319396, 0.01795171577569728],
+  [0.9464113748584028, 0.01572603047602503],
+  [0.9610087996520538, 0.01346304789671786],
+  [0.973326827789911, 0.01116813946013103],
+  [0.983336253884626, 0.0088467598263634],
+  [0.9910133714767443, 0.0065044579689785],
+  [0.9963401167719552, 0.0041470332605645],
+  [0.9993050417357722, 0.00178328072169414]
+];
 
-function correlationSampleSize(correlation, alpha, power) {
-  return Math.ceil(3 + ((criticalAlpha[alpha] + criticalPower[power]) / Math.atanh(correlation)) ** 2);
+function normalUpperTail(x) {
+  const magnitude = Math.abs(x);
+  const t = 1 / (1 + 0.2316419 * magnitude);
+  const polynomial = t * (0.31938153 + t * (-0.356563782 +
+    t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  const upper = 0.3989422804014327 * Math.exp(-magnitude * magnitude / 2) * polynomial;
+  return x < 0 ? 1 - upper : upper;
+}
+
+function chiQuadrature(degrees) {
+  const mode = Math.sqrt(degrees - 1);
+  const lower = Math.max(0, mode - 8);
+  const upper = mode + 8;
+  const midpoint = (upper + lower) / 2;
+  const halfWidth = (upper - lower) / 2;
+  let total = 0;
+  const points = gaussLegendreNodes.map(([node, weight]) => {
+    const value = midpoint + halfWidth * node;
+    const offset = value - mode;
+    const logDensity = mode === 0 ? -value * value / 2 :
+      (degrees - 1) * Math.log1p(offset / mode) - offset * (value + mode) / 2;
+    const mass = weight * Math.exp(logDensity);
+    total += mass;
+    return [value, mass];
+  });
+  return points.map(([value, mass]) => [value, mass / total]);
+}
+
+function criticalChiRatio(residual, degrees, tailAlpha) {
+  if (degrees === 1) return 1 / Math.tan(Math.PI * tailAlpha);
+  if (degrees === 2) {
+    const criticalR = 1 - 2 * tailAlpha;
+    return criticalR / Math.sqrt(1 - criticalR * criticalR);
+  }
+  let lower = 0;
+  let upper = 16;
+  for (let iteration = 0; iteration < 35; iteration++) {
+    const middle = (lower + upper) / 2;
+    const tail = residual.reduce((sum, [value, weight]) =>
+      sum + weight * normalUpperTail(middle * value), 0);
+    if (tail > tailAlpha) lower = middle;
+    else upper = middle;
+  }
+  return (lower + upper) / 2;
+}
+
+function pearsonPower(size, correlation, alpha, tails) {
+  // For bivariate normal data, the correlation t statistic has the form
+  // sqrt(n - 2) * (Z + rho * U / sqrt(1 - rho^2)) / V, with independent
+  // standard normal Z, chi(n - 1) U, and chi(n - 2) V.
+  const degrees = size - 2;
+  const residual = chiQuadrature(degrees);
+  const critical = criticalChiRatio(residual, degrees, alpha / tails);
+  const shift = Math.abs(correlation) / Math.sqrt(1 - correlation * correlation);
+  const boundaries = residual.map(([v, weight]) => [critical * v, weight]);
+  const predictors = chiQuadrature(size - 1);
+  let probability = 0;
+  for (const [u, weight] of predictors) {
+    const signal = shift * u;
+    let conditional = 0;
+    for (const [boundary, mass] of boundaries) {
+      conditional += mass * (normalUpperTail(boundary - signal) +
+        (tails === 2 ? normalUpperTail(boundary + signal) : 0));
+    }
+    probability += weight * conditional;
+  }
+  return probability;
+}
+
+function pearsonSampleSize(correlation, alpha, power, tails) {
+  let lower = 2;
+  let upper = 3;
+  while (pearsonPower(upper, correlation, alpha, tails) < power) {
+    lower = upper;
+    upper *= 2;
+  }
+  while (upper - lower > 1) {
+    const middle = Math.floor((lower + upper) / 2);
+    if (pearsonPower(middle, correlation, alpha, tails) < power) lower = middle;
+    else upper = middle;
+  }
+  return upper;
+}
+
+const powerControls = document.getElementById('power-controls');
+const powerEffect = document.getElementById('power-effect');
+const powerAlpha = document.getElementById('power-alpha');
+const powerTarget = document.getElementById('power-target');
+const powerTails = document.getElementById('power-tails');
+const powerResult = document.getElementById('power-result');
+const powerSensitivity = document.getElementById('power-sensitivity');
+
+function readCorrelation(raw) {
+  const digits = '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩';
+  const normalized = raw.trim()
+    .replace(/[۰-۹٠-٩]/g, digit => String(digits.indexOf(digit) % 10))
+    .replace(/[٫,]/g, '.').replace(/−/g, '-');
+  if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(normalized)) return NaN;
+  return Number(normalized);
 }
 
 function showSampleSize() {
-  const [effect, reliabilityA, reliabilityB, power, alpha] = powerInputs.map(input => Number(input.value));
-  const observed = effect * Math.sqrt(reliabilityA * reliabilityB);
-  const required = correlationSampleSize(observed, alpha, power);
-  const baseline = correlationSampleSize(effect, alpha, power);
-  powerInputs.slice(0, 3).forEach(input => {
-    const value = formatError.format(Number(input.value));
-    input.parentElement.querySelector('output').value = value;
-    input.setAttribute('aria-valuetext', value);
-  });
-  document.getElementById('power-result').textContent =
-    'حجم نمونه تقریبی: ' + persianNumber.format(required) + ' نفر' +
-    ' · همبستگی مورد انتظار در داده‌ها: ' + formatError.format(observed);
-  document.getElementById('power-baseline').textContent =
-    'با پایایی کامل هر دو ابزار، برآورد ' + persianNumber.format(baseline) + ' نفر است.';
-  const fullBar = document.getElementById('power-full');
-  const adjustedBar = document.getElementById('power-adjusted');
-  fullBar.max = adjustedBar.max = required;
-  fullBar.value = baseline;
-  adjustedBar.value = required;
+  const correlation = readCorrelation(powerEffect.value);
+  const valid = Math.abs(correlation) >= .01 && Math.abs(correlation) <= .99;
+  powerEffect.setAttribute('aria-invalid', String(Boolean(powerEffect.value.trim()) && !valid));
+  if (!valid) {
+    powerResult.textContent = powerEffect.value.trim() ?
+      'قدر مطلق همبستگی را بین ۰٫۰۱ و ۰٫۹۹ وارد کنید.' :
+      'همبستگی مورد انتظار را وارد کنید یا تحلیل حساسیت را ببینید.';
+    return;
+  }
+  const size = pearsonSampleSize(correlation, Number(powerAlpha.value), Number(powerTarget.value), Number(powerTails.value));
+  powerResult.textContent = 'حجم نمونه لازم: ' + persianNumber.format(size) + ' نفر';
 }
-powerControls.addEventListener('input', showSampleSize);
-showSampleSize();
+
+function updatePowerSettings() {
+  const alpha = Number(powerAlpha.value);
+  const target = Number(powerTarget.value);
+  const tails = Number(powerTails.value);
+  const rows = [.10, .20, .30, .40, .50].map(effect => {
+    const row = document.createElement('tr');
+    const heading = makeElement('th', formatError.format(effect));
+    heading.scope = 'row';
+    row.append(heading, makeElement('td', persianNumber.format(pearsonSampleSize(effect, alpha, target, tails))));
+    return row;
+  });
+  powerSensitivity.replaceChildren(...rows);
+  showSampleSize();
+}
+
+powerEffect.addEventListener('input', showSampleSize);
+powerControls.addEventListener('change', event => {
+  if (event.target !== powerEffect) updatePowerSettings();
+});
+updatePowerSettings();
 powerControls.hidden = false;
 
 </script>
