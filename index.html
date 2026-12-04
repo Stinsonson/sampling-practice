@@ -253,13 +253,92 @@ figcaption { color: var(--muted); font-size: .875rem; line-height: 1.8; }
 .book-text[open] > summary, .power-method[open] > summary { margin-block-end: .65rem; }
 .book-context { font-size: .9em; color: var(--muted); }
 .book-factors { margin-block-end: 1rem; }
-.power-inputs { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .55rem 1rem; margin-block: .8rem; }
-.power-inputs label { display: block; font-weight: 700; }
-.power-inputs input, .power-inputs select { display: block; inline-size: 100%; min-block-size: 2.75rem; margin-block-start: .2rem; padding: .2rem .55rem; border: 1px solid #aebfb7; border-radius: .45rem; background: #fff; color: inherit; font: inherit; font-weight: 400; }
-.chapter .power-help { font-size: .9em; }
-.chapter #power-result { padding: .55rem .75rem; border-radius: .5rem; background: #e4efe8; font-weight: 700; color: var(--teal-dark); }
+#sample-calculator {
+  scroll-margin-block-start: 5.5rem;
+  padding: clamp(1rem, 3.5vw, 1.65rem);
+  border-radius: 1.1rem;
+  background: linear-gradient(140deg, #f8fbf9, #e8f3ed);
+}
+#sample-calculator h3 { margin-block: 0 .45rem; }
+.chapter .power-example {
+  margin-block: 0 1.15rem;
+  padding: .4rem .8rem;
+  border-inline-start: .2rem solid #b57043;
+  border-radius: .35rem;
+  background: #fff7ec;
+  color: #5b3d2c;
+}
+.power-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 31%); gap: .85rem; }
+.power-inputs { display: grid; gap: .65rem; min-inline-size: 0; }
+.power-secondary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .65rem; }
+.power-field, .power-tails {
+  min-inline-size: 0;
+  padding: .48rem .7rem;
+  border: 1px solid #d5e5db;
+  border-radius: .65rem;
+  background: #fff;
+}
+.power-field-heading { display: flex; justify-content: space-between; align-items: start; gap: .4rem; }
+.power-field label, .power-tails legend { color: var(--teal-dark); font-weight: 700; line-height: 1.55; }
+.power-value {
+  flex: none;
+  padding: .08rem .4rem;
+  border-radius: .35rem;
+  background: #e6f1eb;
+  color: var(--teal-dark);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+.power-field input[type="range"] {
+  display: block;
+  inline-size: 100%;
+  block-size: 2rem;
+  margin: .15rem 0 0;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+.power-scale { display: flex; justify-content: space-between; color: #425f56; font-size: .79em; line-height: 1.2; }
+.chapter .power-help { margin-block: .35rem 0; color: #425f56; font-size: .84em; line-height: 1.55; }
+.power-tails { margin: 0; }
+.power-tails legend { padding-inline: .35rem; }
+.power-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: .35rem; }
+.power-options label { position: relative; cursor: pointer; }
+.power-options input { position: absolute; inset: 0; margin: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; }
+.power-options span {
+  display: grid;
+  place-items: center;
+  min-block-size: 2.45rem;
+  border: 1px solid #d5e5db;
+  border-radius: .4rem;
+  background: #f7faf8;
+  color: var(--teal-dark);
+}
+.power-options input:checked + span { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; font-weight: 700; }
+.power-options input:focus-visible + span { outline: 3px solid #a95128; outline-offset: 2px; }
+.power-summary {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 1rem .75rem;
+  border-radius: .75rem;
+  background: radial-gradient(ellipse at 18% 0%, #216f5e, #073e35 72%);
+  color: white;
+  text-align: center;
+}
+.chapter .power-summary p { margin: 0; line-height: 1.45; }
+.chapter .power-summary p:last-child { color: #d7eee3; font-size: .78em; }
+.chapter #power-result { margin-block: .25rem .4rem; }
+#power-count { font-size: clamp(2.4rem, 7vw, 4rem); line-height: 1.18; font-variant-numeric: tabular-nums; }
 .power-sensitivity { inline-size: 100%; border-collapse: collapse; }
 .power-sensitivity :is(th, td) { padding: .2rem .55rem; text-align: start; border-block-end: 1px solid #d3e2d9; }
+.power-sensitivity tbody th { font-weight: 400; }
+
+@media (max-width: 46rem) {
+  .power-layout { grid-template-columns: minmax(0, 1fr); }
+  .power-summary { grid-row: 1; }
+  .power-field input[type="range"] { block-size: 2.75rem; }
+}
 .power-method { margin-block-start: .7rem; }
 #theory, #sample-calculator { scroll-margin-block-start: 6rem; }
 
@@ -393,37 +472,64 @@ figcaption { color: var(--muted); font-size: .875rem; line-height: 1.8; }
   </div>
   <div id="sample-calculator" class="lesson-visual">
     <h3>حجم نمونه برای آزمون همبستگی پیرسون</h3>
-    <p>با تحلیل توان پیش از گردآوری داده‌ها، تعداد افراد لازم برای آزمون همبستگی پیرسون در برابر صفر را محاسبه کنید.</p>
+    <p class="power-example">این محاسبه‌گر فقط یک مثال آموزشی است تا ببینید تغییر تنظیمات آزمون چه اثری بر حجم نمونه دارد.</p>
     <div id="power-controls" hidden>
-      <div class="power-inputs">
-        <label for="power-effect">همبستگی مورد انتظار <bdi>(r)</bdi>
-          <input id="power-effect" type="text" inputmode="decimal" dir="ltr" placeholder="۰٫۳۰" maxlength="12" aria-describedby="power-effect-help">
-        </label>
-        <label for="power-alpha">سطح معناداری <bdi>(α)</bdi>
-          <select id="power-alpha"><option value="0.05">۰٫۰۵</option><option value="0.01">۰٫۰۱</option><option value="0.10">۰٫۱۰</option></select>
-        </label>
-        <label for="power-target">توان هدف <bdi>(1 − β)</bdi>
-          <select id="power-target"><option value="0.80">۸۰٪</option><option value="0.90">۹۰٪</option><option value="0.95">۹۵٪</option></select>
-        </label>
-        <label for="power-tails">جهت آزمون
-          <select id="power-tails"><option value="2">دوطرفه</option><option value="1">یک‌طرفه</option></select>
-        </label>
+      <div class="power-layout">
+        <div class="power-inputs">
+          <div class="power-field">
+            <div class="power-field-heading">
+              <label for="power-effect">حداقل همبستگی که می‌خواهیم بتوانیم تشخیص دهیم</label>
+              <output class="power-value" for="power-effect" id="power-effect-value" dir="ltr" aria-live="off">۰٫۳۰</output>
+            </div>
+            <input id="power-effect" type="range" dir="ltr" min="0.01" max="0.99" step="0.01" value="0.30" aria-describedby="power-effect-help">
+            <div class="power-scale" dir="ltr" aria-hidden="true"><span>۰٫۰۱</span><span>۰٫۹۹</span></div>
+            <p class="power-help" id="power-effect-help">قدر مطلق کوچک‌ترین همبستگی را که برای سؤال پژوهش مهم می‌دانید انتخاب کنید.</p>
+          </div>
+          <div class="power-secondary">
+            <div class="power-field">
+              <div class="power-field-heading">
+                <label for="power-alpha">سطح معناداری <bdi>(α)</bdi></label>
+                <output class="power-value" for="power-alpha" id="power-alpha-value" dir="ltr" aria-live="off">۰٫۰۵</output>
+              </div>
+              <input id="power-alpha" type="range" dir="ltr" min="0.01" max="0.10" step="0.01" value="0.05">
+              <div class="power-scale" dir="ltr" aria-hidden="true"><span>۰٫۰۱</span><span>۰٫۱۰</span></div>
+            </div>
+            <div class="power-field">
+              <div class="power-field-heading">
+                <label for="power-target">توان هدف</label>
+                <output class="power-value" for="power-target" id="power-target-value" dir="ltr" aria-live="off">۸۰٪</output>
+              </div>
+              <input id="power-target" type="range" dir="ltr" min="0.80" max="0.95" step="0.01" value="0.80">
+              <div class="power-scale" dir="ltr" aria-hidden="true"><span>۸۰٪</span><span>۹۵٪</span></div>
+            </div>
+          </div>
+          <fieldset class="power-tails">
+            <legend>جهت آزمون</legend>
+            <div class="power-options">
+              <label><input type="radio" name="power-tails" value="2" checked><span>دوطرفه</span></label>
+              <label><input type="radio" name="power-tails" value="1"><span>یک‌طرفه</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="power-summary">
+          <p>حجم نمونه لازم</p>
+          <p id="power-result" role="status"><strong id="power-count">۸۴</strong> نفر</p>
+          <p>تعداد افراد دارای نمره در هر دو متغیر</p>
+        </div>
       </div>
-      <p class="power-help" id="power-effect-help">برای برنامه‌ریزی، از برآورد پژوهش‌های مشابه یا کوچک‌ترین همبستگی مهم برای سؤال پژوهش استفاده کنید. در آزمون یک‌طرفه، علامت همبستگی جهت فرضیه را مشخص می‌کند و باید پیش از گردآوری داده‌ها تعیین شود.</p>
-      <p id="power-result" role="status"></p>
-      <details class="power-method">
+      <details class="power-method" id="power-sensitivity-panel">
         <summary>تحلیل حساسیت</summary>
-        <p>با تنظیم‌های فعلی، برای اندازه‌های مختلف همبستگی چند نفر لازم است؟</p>
+        <p>با تنظیم‌های فعلی، حجم نمونه برای چند اندازه همبستگی مختلف چقدر است؟</p>
         <table class="power-sensitivity">
           <thead><tr><th scope="col">قدر مطلق همبستگی</th><th scope="col">حجم نمونه (نفر)</th></tr></thead>
           <tbody id="power-sensitivity"></tbody>
         </table>
       </details>
     </div>
-    <noscript><p>برای استفاده از محاسبه‌گر، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
+    <noscript><p>برای تغییر تنظیمات، جاوااسکریپت مرورگر را فعال کنید. در مثال دوطرفه با حداقل همبستگی ۰٫۳۰، سطح معناداری ۰٫۰۵ و توان ۸۰٪، حجم نمونه ۸۴ نفر است.</p></noscript>
     <details class="power-method">
       <summary>فرض‌ها و روش محاسبه</summary>
-      <p>محاسبه بر اساس توزیع نمونه‌ای ضریب همبستگی پیرسون در مدل نرمال دومتغیره و با فرض استقلال افراد انجام می‌شود. حجم نمونه، تعداد افراد دارای نمره در هر دو متغیر است. برای نمونه‌گیری خوشه‌ای یا جبران ریزش، برنامه‌ریزی جداگانه لازم است.</p>
+      <p>محاسبه برای آزمون همبستگی پیرسون در برابر صفر، در مدل نرمال دومتغیره و با فرض استقلال افراد انجام می‌شود. در آزمون یک‌طرفه، جهت فرضیه باید قبل از گردآوری داده‌ها تعیین شود. برای همبستگی‌های مثبت و منفی با قدر مطلق یکسان، حجم نمونه یکسان است.</p>
       <p><a href="https://www.psychologie.hhu.de/fileadmin/redaktion/Fakultaeten/Mathematisch-Naturwissenschaftliche_Fakultaet/Psychologie/AAP/gpower/GPowerManual.pdf#page=9">راهنمای آزمون همبستگی در G*Power</a></p>
     </details>
   </div>
@@ -1083,37 +1189,32 @@ const powerControls = document.getElementById('power-controls');
 const powerEffect = document.getElementById('power-effect');
 const powerAlpha = document.getElementById('power-alpha');
 const powerTarget = document.getElementById('power-target');
-const powerTails = document.getElementById('power-tails');
-const powerResult = document.getElementById('power-result');
+const powerCount = document.getElementById('power-count');
 const powerSensitivity = document.getElementById('power-sensitivity');
-
-function readCorrelation(raw) {
-  const digits = '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩';
-  const normalized = raw.trim()
-    .replace(/[۰-۹٠-٩]/g, digit => String(digits.indexOf(digit) % 10))
-    .replace(/[٫,]/g, '.').replace(/−/g, '-');
-  if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(normalized)) return NaN;
-  return Number(normalized);
-}
+const powerSensitivityPanel = document.getElementById('power-sensitivity-panel');
+const powerPercent = new Intl.NumberFormat('fa-IR', { style: 'percent' });
+const powerSliders = [
+  [powerEffect, formatError],
+  [powerAlpha, formatError],
+  [powerTarget, powerPercent]
+].map(([slider, format]) => [slider, document.getElementById(slider.id + '-value'), format]);
+let sensitivitySettings = '';
 
 function showSampleSize() {
-  const correlation = readCorrelation(powerEffect.value);
-  const valid = Math.abs(correlation) >= .01 && Math.abs(correlation) <= .99;
-  powerEffect.setAttribute('aria-invalid', String(Boolean(powerEffect.value.trim()) && !valid));
-  if (!valid) {
-    powerResult.textContent = powerEffect.value.trim() ?
-      'قدر مطلق همبستگی را بین ۰٫۰۱ و ۰٫۹۹ وارد کنید.' :
-      'همبستگی مورد انتظار را وارد کنید یا تحلیل حساسیت را ببینید.';
-    return;
+  const alpha = powerAlpha.valueAsNumber;
+  const target = powerTarget.valueAsNumber;
+  const tails = Number(powerControls.querySelector('[name="power-tails"]:checked').value);
+  for (const [slider, output, format] of powerSliders) {
+    const value = format.format(slider.valueAsNumber);
+    output.value = value;
+    slider.setAttribute('aria-valuetext', value);
   }
-  const size = pearsonSampleSize(correlation, Number(powerAlpha.value), Number(powerTarget.value), Number(powerTails.value));
-  powerResult.textContent = 'حجم نمونه لازم: ' + persianNumber.format(size) + ' نفر';
-}
 
-function updatePowerSettings() {
-  const alpha = Number(powerAlpha.value);
-  const target = Number(powerTarget.value);
-  const tails = Number(powerTails.value);
+  const size = persianNumber.format(pearsonSampleSize(powerEffect.valueAsNumber, alpha, target, tails));
+  if (powerCount.textContent !== size) powerCount.textContent = size;
+
+  const settings = [alpha, target, tails].join(':');
+  if (!powerSensitivityPanel.open || settings === sensitivitySettings) return;
   const rows = [.10, .20, .30, .40, .50].map(effect => {
     const row = document.createElement('tr');
     const heading = makeElement('th', formatError.format(effect));
@@ -1122,14 +1223,12 @@ function updatePowerSettings() {
     return row;
   });
   powerSensitivity.replaceChildren(...rows);
-  showSampleSize();
+  sensitivitySettings = settings;
 }
 
-powerEffect.addEventListener('input', showSampleSize);
-powerControls.addEventListener('change', event => {
-  if (event.target !== powerEffect) updatePowerSettings();
-});
-updatePowerSettings();
+powerControls.addEventListener('input', showSampleSize);
+powerSensitivityPanel.addEventListener('toggle', showSampleSize);
+showSampleSize();
 powerControls.hidden = false;
 
 </script>
