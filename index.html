@@ -327,7 +327,31 @@ figcaption { color: var(--muted); font-size: .875rem; line-height: 1.8; }
   text-align: center;
 }
 .chapter .power-summary p { margin: 0; line-height: 1.45; }
-.chapter .power-summary p:last-child { color: #d7eee3; font-size: .78em; }
+.chapter .power-summary-caption { color: #d7eee3; font-size: .78em; }
+.power-summary-settings {
+  display: grid;
+  gap: .22rem;
+  inline-size: 100%;
+  margin: .7rem 0;
+  padding: .55rem;
+  border: 1px solid #78a99b;
+  border-radius: .5rem;
+  font-size: .79em;
+  line-height: 1.45;
+}
+.power-summary-settings div { display: flex; justify-content: space-between; gap: .35rem; }
+.power-summary-settings dt { text-align: start; color: #e3f1e9; }
+.power-summary-settings dd { margin: 0; font-weight: 700; }
+.power-reset {
+  min-block-size: 2.45rem;
+  padding: .15rem .55rem;
+  border: 1px solid #78a99b;
+  border-radius: .4rem;
+  background: transparent;
+  color: #fff;
+  font-size: .83em;
+}
+.power-reset:hover { background: #195e51; }
 .chapter #power-result { margin-block: .25rem .4rem; }
 #power-count { font-size: clamp(2.4rem, 7vw, 4rem); line-height: 1.18; font-variant-numeric: tabular-nums; }
 .power-sensitivity { inline-size: 100%; border-collapse: collapse; }
@@ -491,8 +515,10 @@ figcaption { color: var(--muted); font-size: .875rem; line-height: 1.8; }
                 <label for="power-alpha">سطح معناداری <bdi>(α)</bdi></label>
                 <output class="power-value" for="power-alpha" id="power-alpha-value" dir="ltr" aria-live="off">۰٫۰۵</output>
               </div>
-              <input id="power-alpha" type="range" dir="ltr" min="0.01" max="0.10" step="0.01" value="0.05">
-              <div class="power-scale" dir="ltr" aria-hidden="true"><span>۰٫۰۱</span><span>۰٫۱۰</span></div>
+              <input id="power-alpha" type="range" dir="ltr" min="0" max="2" step="1" value="1" list="power-alpha-stops" aria-describedby="power-alpha-help">
+              <datalist id="power-alpha-stops"><option value="0"></option><option value="1"></option><option value="2"></option></datalist>
+              <div class="power-scale" dir="ltr" aria-hidden="true"><span>۰٫۰۱</span><span>۰٫۰۵</span><span>۰٫۱۰</span></div>
+              <p class="power-help" id="power-alpha-help">با ثابت بودن سایر تنظیمات، سطح معناداری پایین‌تر به حجم نمونه بیشتری نیاز دارد.</p>
             </div>
             <div class="power-field">
               <div class="power-field-heading">
@@ -514,7 +540,14 @@ figcaption { color: var(--muted); font-size: .875rem; line-height: 1.8; }
         <div class="power-summary">
           <p>حجم نمونه لازم</p>
           <p id="power-result" role="status"><strong id="power-count">۸۴</strong> نفر</p>
-          <p>تعداد افراد دارای نمره در هر دو متغیر</p>
+          <p class="power-summary-caption">تعداد افراد دارای نمره در هر دو متغیر</p>
+          <dl class="power-summary-settings" aria-label="تنظیمات این برآورد">
+            <div><dt>حداقل همبستگی</dt><dd id="power-summary-effect" dir="ltr">۰٫۳۰</dd></div>
+            <div><dt>سطح معناداری</dt><dd id="power-summary-alpha" dir="ltr">۰٫۰۵</dd></div>
+            <div><dt>توان هدف</dt><dd id="power-summary-target" dir="ltr">۸۰٪</dd></div>
+            <div><dt>جهت آزمون</dt><dd id="power-summary-tails">دوطرفه</dd></div>
+          </dl>
+          <button type="button" class="power-reset" id="power-reset">بازگشت به تنظیمات مثال</button>
         </div>
       </div>
       <details class="power-method" id="power-sensitivity-panel">
@@ -1200,28 +1233,39 @@ const powerControls = document.getElementById('power-controls');
 const powerEffect = document.getElementById('power-effect');
 const powerAlpha = document.getElementById('power-alpha');
 const powerTarget = document.getElementById('power-target');
+const powerTails = [...powerControls.querySelectorAll('[name="power-tails"]')];
 const powerCount = document.getElementById('power-count');
 const powerSensitivity = document.getElementById('power-sensitivity');
 const powerSensitivityPanel = document.getElementById('power-sensitivity-panel');
+const powerDirection = document.getElementById('power-summary-tails');
 const powerPercent = new Intl.NumberFormat('fa-IR', { style: 'percent' });
+const alphaLevels = [.01, .05, .10];
 const powerSliders = [
-  [powerEffect, formatError],
-  [powerAlpha, formatError],
-  [powerTarget, powerPercent]
-].map(([slider, format]) => [slider, document.getElementById(slider.id + '-value'), format]);
+  ['effect', powerEffect, formatError],
+  ['alpha', powerAlpha, formatError],
+  ['target', powerTarget, powerPercent]
+].map(([name, slider, format]) => ({
+  slider, format,
+  output: document.getElementById(slider.id + '-value'),
+  summary: document.getElementById('power-summary-' + name)
+}));
 let sensitivitySettings = '';
 
 function showSampleSize() {
-  const alpha = powerAlpha.valueAsNumber;
+  const effect = powerEffect.valueAsNumber;
+  const alpha = alphaLevels[powerAlpha.valueAsNumber];
   const target = powerTarget.valueAsNumber;
-  const tails = Number(powerControls.querySelector('[name="power-tails"]:checked').value);
-  for (const [slider, output, format] of powerSliders) {
-    const value = format.format(slider.valueAsNumber);
+  for (const { slider, format, output, summary } of powerSliders) {
+    const value = format.format(slider === powerAlpha ? alpha : slider.valueAsNumber);
     output.value = value;
+    summary.textContent = value;
     slider.setAttribute('aria-valuetext', value);
   }
+  const direction = powerTails.find(input => input.checked);
+  const tails = Number(direction.value);
+  powerDirection.textContent = direction.labels[0].textContent.trim();
 
-  const size = persianNumber.format(pearsonSampleSize(powerEffect.valueAsNumber, alpha, target, tails));
+  const size = persianNumber.format(pearsonSampleSize(effect, alpha, target, tails));
   if (powerCount.textContent !== size) powerCount.textContent = size;
 
   const settings = [alpha, target, tails].join(':');
@@ -1237,6 +1281,11 @@ function showSampleSize() {
   sensitivitySettings = settings;
 }
 
+document.getElementById('power-reset').addEventListener('click', () => {
+  for (const { slider } of powerSliders) slider.value = slider.defaultValue;
+  for (const input of powerTails) input.checked = input.defaultChecked;
+  showSampleSize();
+});
 powerControls.addEventListener('input', showSampleSize);
 powerSensitivityPanel.addEventListener('toggle', showSampleSize);
 showSampleSize();
